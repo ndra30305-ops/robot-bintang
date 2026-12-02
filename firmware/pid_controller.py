@@ -1,3 +1,4 @@
+
 class PIDController:
     def __init__(self, kp, ki, kd):
         self.kp = kp
@@ -8,6 +9,9 @@ class PIDController:
         self.previous_error = 0
 
     def calculate(self, setpoint, actual, dt):
+        if dt < 0:
+            raise ValueError("dt cannot be negative")
+
         error = setpoint - actual
 
         self.integral += error * dt
