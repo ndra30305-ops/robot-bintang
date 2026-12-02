@@ -16,12 +16,29 @@ class PIDController:
             raise ValueError("dt cannot be negative")
 
         error = setpoint - actual
-        self.integral += error * dt
 
         if dt > 0:
             derivative = (error - self.previous_error) / dt
         else:
             derivative = 0
+
+        # Calculate integral candidate
+        candidate_integral = self.integral + error * dt
+
+        candidate_output = (
+            self.kp * error
+            + self.ki * candidate_integral
+            + self.kd * derivative
+        )
+
+        # Anti-windup: stop integration when saturation
+        # would be made worse by the current error.
+        if not (
+            (candidate_output > self.output_max and error > 0)
+            or
+            (candidate_output < self.output_min and error < 0)
+        ):
+            self.integral = candidate_integral
 
         output = (
             self.kp * error
@@ -44,10 +61,6 @@ if __name__ == "__main__":
         output_max=100
     )
 
-    output = pid.calculate(
-        setpoint=100,
-        actual=80,
-        dt=0.1
-    )
+    output = pid.calculate(100, 80, 0.1)
 
     print("PID Output:", output)
